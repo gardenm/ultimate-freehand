@@ -6,6 +6,24 @@ Tested with Ultimate 2026.12.1, Pi Durable and Pi AI 1.10.0, and Freehand 0.1.5 
 
 ## Benchmark results
 
+### Redux Toolkit bug fix
+
+Both workers fixed a real RTK Query bug where a lazy trigger could return stale data while a refetch was in flight. They received the same brief, dependencies, and pre-fix commit (`8178e7f`) in fresh worktrees, using GPT-6.1 Sol with high reasoning effort. See the [bug report](https://github.com/reduxjs/redux-toolkit/issues/4650) and [historical upstream fix](https://github.com/reduxjs/redux-toolkit/pull/4651).
+
+| Measure | Stock Ultimate | Freehand |
+| --- | ---: | ---: |
+| Held-back regression checks | 5/5 | 5/5 |
+| Exploratory request-handoff checks | 0/2 | 2/2 |
+| Metered model responses | 26 | 15 |
+| Time from first model request to commit | 234 s | 230 s |
+| Estimated worker cost | 24.75¢ | 16.51¢ |
+
+Freehand used **33% less estimated model cost** in this pair. It also updated the running-query bookkeeping so callers join the newer request when a refetch starts just as the previous request settles. Two exploratory checks written after reviewing that change failed on the stock patch and the historical upstream fix. Applying only Freehand's bookkeeping change to the stock patch made both checks pass.
+
+The five held-back checks were set before the run and passed on both candidate patches. The broader suite had the same two existing prefetch failures on both patches and the upstream fix. Both workers committed before hitting provider usage limits, so the comparison scores their patches and measures time to commit. Costs are token-based API equivalents and exclude shared coordination. This is one paired run.
+
+### Checkout test consolidation
+
 A stock Ultimate worker and a Freehand worker received the same request to consolidate 32 checkout quote tests. Both started in fresh worktrees at the same commit and ran GPT-6.1 Sol with high reasoning effort. The original suite covered all production lines and branches and caught all 23 seeded regressions. Both refactors kept those results and changed only the test file.
 
 | Measure | Stock Ultimate | Freehand |
