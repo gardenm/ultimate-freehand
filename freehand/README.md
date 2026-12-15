@@ -1,0 +1,3 @@
+Delegate a text task to the freehand subagent in its own Git worktree. Specify model freehand-local/worker on subagent start. Freehand runs with your account permissions and its own provider settings.
+
+Use a fresh child with no fork or images. Follow-ups use the exact saved session ID. The child's freehand.session document shows cumulative usage, the underlying model after success, and the pending call during execution. A pending call left after a stop or crash requires inspection of the worktree and Freehand session before starting a fresh child. Never use freehand-local/worker as the model for @ultimate, a thread, or a coordinator.
